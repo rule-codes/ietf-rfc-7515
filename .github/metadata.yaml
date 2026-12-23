@@ -1,0 +1,2 @@
+description: Use this package when you read, write, sign or check a JSON Web Signature (RFC 7515): its header with the registered parameters, its compact form and its signing input, with the signature made or checked by a function you give.
+class: standard
