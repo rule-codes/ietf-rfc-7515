@@ -88,7 +88,7 @@ extension IETF.RFC.`7515`.Header {
         "alg", "jku", "jwk", "kid", "x5u", "x5c", "x5t", "x5t#S256", "typ", "cty", "crit",
     ]
 
-    static func names(_ json: IETF.RFC.`8259`.Object) throws(IETF.RFC.`7515`.Error) -> Set<String> {
+    public static func names(_ json: IETF.RFC.`8259`.Object) throws(IETF.RFC.`7515`.Error) -> Set<String> {
         var names: Set<String> = []
         names.reserveCapacity(json.count)
         for (name, _) in json {
