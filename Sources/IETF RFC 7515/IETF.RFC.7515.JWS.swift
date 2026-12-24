@@ -26,8 +26,8 @@ extension IETF.RFC.`7515`.JWS {
             header: header,
             payload: payload,
             signature: signature,
-            encodedHeader: IETF.RFC.`4648`.Base64.URL.encode(header.bytes),
-            encodedPayload: IETF.RFC.`4648`.Base64.URL.encode(payload)
+            encodedHeader: IETF.RFC.`4648`.Base64.URL.encode(header.bytes, padding: .omitted),
+            encodedPayload: IETF.RFC.`4648`.Base64.URL.encode(payload, padding: .omitted)
         )
     }
 
@@ -41,8 +41,8 @@ extension IETF.RFC.`7515`.JWS {
             header: IETF.RFC.`7515`.Header(bytes, understanding: understood),
             payload: payload,
             signature: signature,
-            encodedHeader: IETF.RFC.`4648`.Base64.URL.encode(bytes),
-            encodedPayload: IETF.RFC.`4648`.Base64.URL.encode(payload)
+            encodedHeader: IETF.RFC.`4648`.Base64.URL.encode(bytes, padding: .omitted),
+            encodedPayload: IETF.RFC.`4648`.Base64.URL.encode(payload, padding: .omitted)
         )
     }
 

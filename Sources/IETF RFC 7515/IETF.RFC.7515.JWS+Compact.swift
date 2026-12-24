@@ -80,7 +80,7 @@ extension IETF.RFC.`7515`.JWS: ASCII.Serializable {
         buffer.append(ASCII.Code.period)
         buffer.append(contentsOf: jws.encodedPayload)
         buffer.append(ASCII.Code.period)
-        IETF.RFC.`4648`.Base64.URL.encode(jws.signature, into: &buffer)
+        IETF.RFC.`4648`.Base64.URL.encode(jws.signature, into: &buffer, padding: .omitted)
     }
 }
 

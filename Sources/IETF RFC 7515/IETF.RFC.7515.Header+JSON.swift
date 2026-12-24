@@ -63,10 +63,10 @@ extension IETF.RFC.`7515`.Header {
             members.append((key: "x5c", value: .array(.init(certificates))))
         }
         if let thumbprint {
-            members.append((key: "x5t", value: .string(IETF.RFC.`4648`.Base64.URL.Encoder()(thumbprint))))
+            members.append((key: "x5t", value: .string(IETF.RFC.`4648`.Base64.URL.Encoder()(thumbprint, padding: .omitted))))
         }
         if let thumbprintSHA256 {
-            members.append((key: "x5t#S256", value: .string(IETF.RFC.`4648`.Base64.URL.Encoder()(thumbprintSHA256))))
+            members.append((key: "x5t#S256", value: .string(IETF.RFC.`4648`.Base64.URL.Encoder()(thumbprintSHA256, padding: .omitted))))
         }
         if let content { members.append((key: "cty", value: .string(content))) }
         if !critical.isEmpty {
