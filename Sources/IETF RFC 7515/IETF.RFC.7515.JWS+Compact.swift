@@ -14,28 +14,29 @@ extension IETF.RFC.`7515`.JWS: ASCII.Parseable {
         ascii bytes: Bytes,
         understanding understood: Set<String>
     ) throws(IETF.RFC.`7515`.Error) where Bytes.Element == Byte {
-        let bytes = Swift.Array(bytes)
-        try Self.check(periods: bytes.count { $0 == ASCII.Code.period.byte })
-        try self.init(bytes: bytes, understanding: understood)
+        try self.init(bytes: Swift.Array(bytes), understanding: understood)
     }
 
     public init(
         _ text: some StringProtocol,
         understanding understood: Set<String> = []
     ) throws(IETF.RFC.`7515`.Error) {
-        try Self.check(periods: text.utf8.count { $0 == UInt8(ascii: ".") })
         try self.init(bytes: text.utf8.map(Byte.init(bitPattern:)), understanding: understood)
     }
 
     private init(bytes: [Byte], understanding understood: Set<String>) throws(IETF.RFC.`7515`.Error) {
-        guard let first = bytes.firstIndex(of: ASCII.Code.period.byte),
-            let second = bytes.lastIndex(of: ASCII.Code.period.byte)
-        else {
-            throw .periods(0)
+        let period = ASCII.Code.period.byte
+        let first = bytes.prefix { $0 != period }
+        let rest = bytes.dropFirst(first.count).dropFirst()
+        let second = rest.prefix { $0 != period }
+        let tail = rest.dropFirst(second.count)
+        let third = tail.dropFirst()
+        guard !tail.isEmpty, !third.contains(period) else {
+            throw .periods(bytes.count { $0 == period })
         }
-        let header = try Self.codes(bytes[..<first], .header)
-        let payload = try Self.codes(bytes[(first + 1)..<second], .payload)
-        let signature = try Self.codes(bytes[(second + 1)...], .signature)
+        let header = try Self.codes(first, .header)
+        let payload = try Self.codes(second, .payload)
+        let signature = try Self.codes(third, .signature)
         try self.init(
             header: IETF.RFC.`7515`.Header(Self.decoded(header, .header), understanding: understood),
             payload: Self.decoded(payload, .payload),
@@ -45,18 +46,16 @@ extension IETF.RFC.`7515`.JWS: ASCII.Parseable {
         )
     }
 
-    private static func check(periods: Int) throws(IETF.RFC.`7515`.Error) {
-        guard periods == 2 else { throw .periods(periods) }
-    }
-
     private static func codes(
         _ bytes: ArraySlice<Byte>,
         _ part: IETF.RFC.`7515`.Error.Part
     ) throws(IETF.RFC.`7515`.Error) -> [ASCII.Code] {
-        guard bytes.allSatisfy({ $0.bitPattern < 0x80 && $0 != ASCII.Code.equalsSign.byte }) else {
+        guard !bytes.contains(ASCII.Code.equalsSign.byte) else { throw .base64URL(part) }
+        do throws(ASCII.Code.Error) {
+            return try bytes.map { (byte: Byte) throws(ASCII.Code.Error) in try ASCII.Code(byte) }
+        } catch {
             throw .base64URL(part)
         }
-        return bytes.map { ASCII.Code(unchecked: $0) }
     }
 
     private static func decoded(

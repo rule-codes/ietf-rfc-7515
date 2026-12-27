@@ -52,11 +52,13 @@ import Testing
     @Test(arguments: [("", 0), ("e30", 0), ("e30.e30", 1), ("e30.e30.AQ.AQ", 3), ("....", 4)])
     func `7.1 every count of periods but two is refused`(_ text: String, _ periods: Int) {
         #expect(throws: IETF.RFC.`7515`.Error.periods(periods)) { try IETF.RFC.`7515`.JWS(text) }
+        #expect(throws: IETF.RFC.`7515`.Error.periods(periods)) { try IETF.RFC.`7515`.JWS(ascii: [Byte](utf8: text)) }
     }
 
     @Test(arguments: ["eyJhbGciOiJub25lIn0..", "eyJhbGciOiJub25lIn0.AQ.", "eyJhbGciOiJub25lIn0..AQ"])
     func `7.1 two periods are read, with an empty payload or signature`(_ text: String) throws {
         #expect(try IETF.RFC.`7515`.JWS(text).description == text)
+        #expect(try IETF.RFC.`7515`.JWS(ascii: [Byte](utf8: text)).description == text)
     }
 
     @Test(arguments: ["A", "AQ==", "AR", "A+/A", "AQ ID", "AQI\n", "é"])
