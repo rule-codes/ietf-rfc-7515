@@ -39,7 +39,8 @@ let package = Package(
             name: "IETF RFC 7515 Tests",
             dependencies: [
                 .target(name: "IETF RFC 7515")
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]
