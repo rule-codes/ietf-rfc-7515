@@ -77,7 +77,7 @@ extension IETF.RFC.`7515`.Header {
     }
 
     public var bytes: [Byte] {
-        IETF.RFC.`8259`.Encode.encode(.object(json)).map(Byte.init(bitPattern:))
+        IETF.RFC.`8259`.Encode.encode(.object(json))
     }
 }
 
